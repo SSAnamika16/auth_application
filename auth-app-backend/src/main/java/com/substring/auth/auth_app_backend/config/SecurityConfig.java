@@ -45,10 +45,13 @@ public class SecurityConfig {
                         .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                         .authorizeHttpRequests(authorizeHttpRequests ->
                               authorizeHttpRequests
-                                    .requestMatchers("/api/v1/auth").permitAll()
-                                    .requestMatchers("/api/v1/auth/login").permitAll()
-                                      .requestMatchers("/api/v1/auth/refresh").permitAll()
-                                      .requestMatchers("/api/v1/auth/logout").permitAll()
+                                      .requestMatchers(AppConstants.AUTH_PUBLIC_URLS).permitAll()
+//                                      .requestMatchers("/api/v1/auth/**").permitAll()
+//                                    .requestMatchers("/api/v1/auth").permitAll()
+//                                    .requestMatchers("/api/v1/auth/login").permitAll()
+//                                      .requestMatchers("/api/v1/auth/refresh").permitAll()
+//                                      .requestMatchers("/api/v1/auth/logout").permitAll()
+//                                      .requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
                                     .anyRequest().authenticated()
         )
 
@@ -57,7 +60,6 @@ public class SecurityConfig {
                                 .failureHandler(null)
                         )
                 .logout(AbstractHttpConfigurer::disable)
-
 
              //   .httpBasic(Customizer.withDefaults());
                 .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, e) -> {
@@ -71,7 +73,6 @@ public class SecurityConfig {
                     if(error != null) {
                         message = error;
                     }
-
 
 //                    Map<String, Object> errorMap=Map.of("message", message,  "statusCode", 401);
                     var apiError = ApiError.of(HttpStatus.UNAUTHORIZED.value(), "Unauthorized Access !!", message, request.getRequestURI(),true);
